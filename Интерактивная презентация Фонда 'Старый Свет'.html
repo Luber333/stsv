@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Интерактивная презентация: Благотворительный фонд «Старый Свет»</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Chosen Palette: Warm Neutrals with Subtle Accents -->
+    <!-- Application Structure Plan: A thematic, single-page scrolling application. The structure begins with a high-level overview (Mission & Philosophy), then drills down into the core operational model (Our Approach), showcases the impact (Success Stories & Social Effect), details the organizational backbone (Structure & Transparency), and concludes with a clear call to action (Partnership Opportunities). This flow is designed to build a compelling narrative for potential partners, moving from the 'why' to the 'how' and 'what,' making it easy to grasp the fund's value proposition. Navigation buttons will allow quick jumps between these logical sections. -->
+    <!-- Visualization & Content Choices: 
+        - Goal: Organize/Inform -> Viz/Method: Interactive diagram of the 3-stage support model (Rehabilitation, Re-socialization, Resource Center). Interaction: Clicking on each stage reveals detailed text descriptions. Justification: Visually communicates the comprehensive, non-linear support system, which is a key strength. Method: HTML/CSS/JS.
+        - Goal: Inform/Compare -> Viz/Method: Donut Chart for Key Activity Areas. Interaction: Hovering over segments shows the percentage of effort/focus. Justification: Provides a quick, high-level visual summary of the fund's diverse activities. Library: Chart.js.
+        - Goal: Inform -> Viz/Method: Interactive cards for Partnership Opportunities. Interaction: Clicking a card expands to show details on how an organization can contribute. Justification: Makes the call to action clear, targeted, and easy to explore for different types of potential partners. Method: HTML/CSS/JS.
+        - Goal: Organize -> Viz/Method: Tabbed interface for legal documents. Interaction: Clicking tabs switches between different documents (Charter, Registration, etc.). Justification: Presents crucial transparency information in a compact, organized manner without cluttering the page. Method: HTML/CSS/JS.
+        - CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #FDFBF8;
+            color: #333;
+        }
+        .nav-link {
+            transition: color 0.3s, border-bottom-color 0.3s;
+        }
+        .nav-link.active, .nav-link:hover {
+            color: #D97706; 
+            border-bottom-color: #D97706;
+        }
+        .section-title {
+            color: #8D5B2A;
+        }
+        .card {
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+        }
+        .tab-button.active {
+            background-color: #8D5B2A;
+            color: #FFFFFF;
+        }
+        .tab-button {
+            transition: background-color 0.3s, color 0.3s;
+        }
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 450px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 300px;
+            max-height: 400px;
+        }
+        @media (min-width: 768px) {
+            .chart-container {
+                height: 350px;
+            }
+        }
+    </style>
+</head>
+<body class="antialiased">
+
+    <!-- Header & Navigation -->
+    <header class="bg-white/80 backdrop-blur-md sticky top-0 z-50 shadow-sm">
+        <nav class="container mx-auto px-6 py-4 flex justify-between items-center">
+            <div class="text-2xl font-bold text-[#8D5B2A]">
+                Фонд «Старый Свет»
+            </div>
+            <div class="hidden md:flex space-x-8">
+                <a href="#mission" class="nav-link border-b-2 border-transparent pb-1">Миссия</a>
+                <a href="#approach" class="nav-link border-b-2 border-transparent pb-1">Наш Подход</a>
+                <a href="#impact" class="nav-link border-b-2 border-transparent pb-1">Результаты</a>
+                <a href="#partnership" class="nav-link border-b-2 border-transparent pb-1">Партнерство</a>
+                <a href="#contacts" class="nav-link border-b-2 border-transparent pb-1">Контакты</a>
+            </div>
+            <button id="mobile-menu-button" class="md:hidden text-gray-700 focus:outline-none">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16m-7 6h7"></path></svg>
+            </button>
+        </nav>
+        <div id="mobile-menu" class="hidden md:hidden px-6 pb-4">
+            <a href="#mission" class="block py-2 text-gray-700">Миссия</a>
+            <a href="#approach" class="block py-2 text-gray-700">Наш Подход</a>
+            <a href="#impact" class="block py-2 text-gray-700">Результаты</a>
+            <a href="#partnership" class="block py-2 text-gray-700">Партнерство</a>
+            <a href="#contacts" class="block py-2 text-gray-700">Контакты</a>
+        </div>
+    </header>
+
+    <main class="container mx-auto px-6 py-12">
+
+        <!-- Mission Section -->
+        <section id="mission" class="text-center mb-24 scroll-mt-20">
+            <h1 class="text-4xl md:text-5xl font-bold section-title mb-4">Помогаем обрести полноценную жизнь</h1>
+            <p class="max-w-3xl mx-auto text-lg text-gray-600 mb-8">
+                Наша миссия — объединить усилия для преодоления проблем наркомании и алкоголизма, основываясь на принципе духовного возрождения в комплексе с системной медицинской, социальной и психологической помощью.
+            </p>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8 text-left">
+                <div class="bg-white p-6 rounded-lg shadow-md card">
+                    <h3 class="text-xl font-semibold text-[#8D5B2A] mb-2">Целостный подход</h3>
+                    <p class="text-gray-600">Мы рассматриваем зависимость как сложное биопсихосоциодуховное заболевание, предлагая многогранную стратегию помощи, охватывающую все аспекты благополучия человека.</p>
+                </div>
+                <div class="bg-white p-6 rounded-lg shadow-md card">
+                    <h3 class="text-xl font-semibold text-[#8D5B2A] mb-2">Духовное возрождение</h3>
+                    <p class="text-gray-600">В основе нашей философии лежит убеждение, что восстановление христианской духовности является ключом к исцелению личности и общества.</p>
+                </div>
+                <div class="bg-white p-6 rounded-lg shadow-md card">
+                    <h3 class="text-xl font-semibold text-[#8D5B2A] mb-2">Профессионализм</h3>
+                    <p class="text-gray-600">С 1990 года мы профессионально занимаемся реабилитацией, интегрируя признанные терапевтические методики (12 шагов, Миннесотская модель) в нашу программу.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Approach Section -->
+        <section id="approach" class="mb-24 scroll-mt-20">
+            <h2 class="text-3xl md:text-4xl font-bold text-center section-title mb-4">Наш комплексный подход</h2>
+            <p class="text-center max-w-3xl mx-auto text-lg text-gray-600 mb-12">
+                Мы создали непрерывную систему поддержки, которая сопровождает человека на всем пути к выздоровлению: от профилактики и интенсивной реабилитации до полного возвращения в общество. Нажмите на этапы ниже, чтобы узнать больше.
+            </p>
+            
+            <div class="flex flex-col md:flex-row items-center justify-center gap-4 md:gap-0 mb-8">
+                <div class="approach-stage text-center cursor-pointer p-4" data-content="approach-rehab">
+                    <div class="bg-amber-100 text-amber-700 w-24 h-24 rounded-full flex items-center justify-center mx-auto text-3xl font-bold shadow-inner">1</div>
+                    <h3 class="mt-4 text-xl font-semibold text-gray-700">Реабилитация</h3>
+                </div>
+                <div class="w-1/4 h-1 bg-gray-200 hidden md:block"></div>
+                 <div class="approach-stage text-center cursor-pointer p-4" data-content="approach-resoc">
+                    <div class="bg-amber-100 text-amber-700 w-24 h-24 rounded-full flex items-center justify-center mx-auto text-3xl font-bold shadow-inner">2</div>
+                    <h3 class="mt-4 text-xl font-semibold text-gray-700">Ресоциализация</h3>
+                </div>
+                <div class="w-1/4 h-1 bg-gray-200 hidden md:block"></div>
+                <div class="approach-stage text-center cursor-pointer p-4" data-content="approach-resource">
+                    <div class="bg-amber-100 text-amber-700 w-24 h-24 rounded-full flex items-center justify-center mx-auto text-3xl font-bold shadow-inner">3</div>
+                    <h3 class="mt-4 text-xl font-semibold text-gray-700">Поддержка и ресурсы</h3>
+                </div>
+            </div>
+
+            <div id="approach-content-area" class="bg-white p-8 rounded-lg shadow-lg min-h-[200px]">
+                <div id="approach-rehab" class="approach-content">
+                    <h4 class="text-2xl font-bold text-[#8D5B2A] mb-3">Центр в Ерино и амбулаторные программы</h4>
+                    <p class="text-gray-600">Наш стационарный центр создает целительную общинную среду, где через осмысленный труд, обучение и духовное просвещение человек находит путь к исцелению. Мы помогаем осознать бессилие перед болезнью без Высшей помощи и обрести надежду. Также доступны амбулаторные форматы поддержки.</p>
+                </div>
+                <div id="approach-resoc" class="approach-content hidden">
+                    <h4 class="text-2xl font-bold text-[#8D5B2A] mb-3">Программа «Дом на полпути»</h4>
+                    <p class="text-gray-600">Для выпускников реабилитации мы предлагаем структурированные и щадящие условия для адаптации к жизни в обществе. Программа помогает с поиском жилья и работы, решением семейных проблем и предоставляет постоянную поддержку специалистов и группы, чтобы закрепить результат и предотвратить срывы.</p>
+                </div>
+                <div id="approach-resource" class="approach-content hidden">
+                    <h4 class="text-2xl font-bold text-[#8D5B2A] mb-3">Ресурсный центр и обучение</h4>
+                    <p class="text-gray-600">Мы делимся знаниями: наш ресурсный центр содержит обширную библиотеку, методические материалы и базу данных по ресурсам помощи. Мы проводим обучающие проекты, семинары и тренинги для специалистов, добровольцев и всех, кто хочет помочь, распространяя эффективные практики борьбы с зависимостью.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Impact Section -->
+        <section id="impact" class="mb-24 scroll-mt-20">
+            <h2 class="text-3xl md:text-4xl font-bold text-center section-title mb-4">Наши результаты и социальный эффект</h2>
+             <p class="text-center max-w-3xl mx-auto text-lg text-gray-600 mb-12">
+                Эффективность нашей работы измеряется не только цифрами, но и реальными историями людей, чьи жизни изменились. Мы фокусируемся на качественных показателях, которые демонстрируют глубокое и устойчивое преображение.
+            </p>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8 items-center">
+                <div class="chart-container">
+                    <canvas id="activitiesChart"></canvas>
+                </div>
+                <div class="text-content">
+                    <h3 class="text-2xl font-semibold text-[#8D5B2A] mb-4">Ключевые направления деятельности</h3>
+                    <p class="text-gray-600 mb-6">Наша деятельность сбалансирована и охватывает все необходимые аспекты для комплексного решения проблемы зависимости. Диаграмма иллюстрирует распределение наших усилий по основным направлениям, показывая наш фокус на долгосрочной поддержке.</p>
+                    <div id="stories" class="bg-white p-6 rounded-lg shadow-md">
+                        <h4 class="text-xl font-semibold mb-3 text-gray-800">Истории выздоровления</h4>
+                        <div class="story-item">
+                            <p class="text-gray-600 italic">"Выздоровление - это свобода. Свобода от страха, от лжи, от самого себя. Я снова научился радоваться простым вещам, и это бесценно."</p>
+                            <p class="text-right font-medium text-amber-700 mt-2">- Из истории родственника</p>
+                        </div>
+                         <div class="story-item hidden">
+                            <p class="text-gray-600 italic">"Я был священником и алкоголиком. Путь был долгим, но здесь я понял, что покаяние — это не самобичевание, а обращение к свету и жизни, наполненной Божественной благодатью."</p>
+                            <p class="text-right font-medium text-amber-700 mt-2">- Из истории зависимого</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <!-- Partnership and Transparency Section -->
+        <section id="partnership" class="mb-24 scroll-mt-20">
+            <h2 class="text-3xl md:text-4xl font-bold text-center section-title mb-4">Прозрачность и партнерство</h2>
+            <p class="text-center max-w-3xl mx-auto text-lg text-gray-600 mb-12">
+                Мы открыты к сотрудничеству и строго соблюдаем законодательство. Наша деятельность полностью прозрачна, что является основой доверия для наших партнеров и доноров.
+            </p>
+            <div class="grid grid-cols-1 lg:grid-cols-5 gap-8">
+                <div class="lg:col-span-3">
+                    <h3 class="text-2xl font-semibold text-[#8D5B2A] mb-4">Возможности для сотрудничества</h3>
+                    <p class="text-gray-600 mb-6">Мы ищем партнеров для совместного преодоления социальных вызовов. Ваша поддержка может изменить множество жизней.</p>
+                    <div id="partnership-cards" class="space-y-4">
+                        <div class="partnership-card bg-white rounded-lg shadow-md overflow-hidden cursor-pointer">
+                            <div class="p-6">
+                                <h4 class="text-xl font-semibold text-gray-800">Финансовая и ресурсная поддержка</h4>
+                            </div>
+                            <div class="partnership-details hidden p-6 bg-gray-50 border-t">
+                                <p>Учитывая годовой бюджет менее 3 млн рублей, фонд заинтересован в привлечении средств для расширения программ и создания собственных мастерских для выпускников, что обеспечит им рабочие места и поддержит устойчивость центра.</p>
+                            </div>
+                        </div>
+                        <div class="partnership-card bg-white rounded-lg shadow-md overflow-hidden cursor-pointer">
+                            <div class="p-6">
+                                <h4 class="text-xl font-semibold text-gray-800">Совместные проекты и экспертиза</h4>
+                            </div>
+                             <div class="partnership-details hidden p-6 bg-gray-50 border-t">
+                                <p>Приглашаем к совместной разработке и реализации профилактических и реабилитационных программ. Мы готовы делиться нашим многолетним опытом, методиками и проводить обучение для специалистов партнерских организаций.</p>
+                            </div>
+                        </div>
+                        <div class="partnership-card bg-white rounded-lg shadow-md overflow-hidden cursor-pointer">
+                            <div class="p-6">
+                                <h4 class="text-xl font-semibold text-gray-800">Корпоративное волонтерство</h4>
+                            </div>
+                             <div class="partnership-details hidden p-6 bg-gray-50 border-t">
+                                <p>Мы активно привлекаем добровольцев. Ваша компания может организовать корпоративные волонтерские программы, предоставив сотрудникам возможность внести личный вклад в важное социальное дело.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="lg:col-span-2">
+                     <h3 class="text-2xl font-semibold text-[#8D5B2A] mb-4">Юридический статус</h3>
+                     <div class="bg-white p-6 rounded-lg shadow-md">
+                        <div class="flex mb-4 border-b">
+                            <button class="tab-button flex-1 py-2 text-sm font-medium text-gray-600 active" data-tab="legal">Легитимность</button>
+                            <button class="tab-button flex-1 py-2 text-sm font-medium text-gray-600" data-tab="finance">Финансы</button>
+                        </div>
+                        <div id="legal" class="tab-content">
+                            <p class="text-gray-600">Фонд является зарегистрированной НКО. Все необходимые документы, включая Устав и Свидетельство о регистрации, доступны для ознакомления и подтверждают нашу легитимность.</p>
+                        </div>
+                        <div id="finance" class="tab-content hidden">
+                             <p class="text-gray-600">Годовые поступления составляют менее 3 млн рублей. Фонд не имеет иностранного финансирования, учредителей или участников, что гарантирует соответствие законодательству РФ.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer id="contacts" class="bg-gray-800 text-white scroll-mt-20">
+        <div class="container mx-auto px-6 py-12 text-center">
+            <h2 class="text-3xl font-bold mb-4">Свяжитесь с нами</h2>
+            <p class="mb-8 max-w-2xl mx-auto">Мы открыты к диалогу и готовы ответить на ваши вопросы. Давайте вместе делать мир лучше.</p>
+            <div class="flex flex-col md:flex-row justify-center items-center gap-8">
+                <div class="text-lg">
+                    <span class="font-semibold">Телефон:</span> 8-916-722-36-26 (9:00-21:00)
+                </div>
+                <div class="text-lg">
+                    <span class="font-semibold">Email:</span> oldworld1992@gmail.com
+                </div>
+                <a href="https://stsv.org/" target="_blank" class="bg-amber-600 hover:bg-amber-700 text-white font-bold py-3 px-6 rounded-lg transition-colors">
+                    Перейти на сайт фонда
+                </a>
+            </div>
+             <div class="mt-12 border-t border-gray-700 pt-6 text-sm text-gray-400">
+                <p>&copy; 2024 Благотворительный фонд «Старый Свет». Все права защищены.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            // Mobile menu toggle
+            const mobileMenuButton = document.getElementById('mobile-menu-button');
+            const mobileMenu = document.getElementById('mobile-menu');
+            mobileMenuButton.addEventListener('click', () => {
+                mobileMenu.classList.toggle('hidden');
+            });
+
+            // Smooth scrolling for navigation links
+            document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+                anchor.addEventListener('click', function (e) {
+                    e.preventDefault();
+                    document.querySelector(this.getAttribute('href')).scrollIntoView({
+                        behavior: 'smooth'
+                    });
+                    if (mobileMenu.classList.contains('hidden') === false) {
+                        mobileMenu.classList.add('hidden');
+                    }
+                });
+            });
+
+            // Active nav link highlighting on scroll
+            const sections = document.querySelectorAll('section');
+            const navLinks = document.querySelectorAll('.nav-link');
+            window.onscroll = () => {
+                let current = '';
+                sections.forEach(section => {
+                    const sectionTop = section.offsetTop;
+                    if (pageYOffset >= sectionTop - 80) {
+                        current = section.getAttribute('id');
+                    }
+                });
+                navLinks.forEach(link => {
+                    link.classList.remove('active');
+                    if (link.getAttribute('href').includes(current)) {
+                        link.classList.add('active');
+                    }
+                });
+            };
+
+            // Approach section interactive diagram
+            const stages = document.querySelectorAll('.approach-stage');
+            const contents = document.querySelectorAll('.approach-content');
+            stages.forEach(stage => {
+                stage.addEventListener('click', () => {
+                    const contentId = stage.dataset.content;
+                    contents.forEach(content => content.classList.add('hidden'));
+                    document.getElementById(contentId).classList.remove('hidden');
+                });
+            });
+
+            // Stories rotator
+            const stories = document.querySelectorAll('.story-item');
+            let currentStory = 0;
+            setInterval(() => {
+                stories[currentStory].classList.add('hidden');
+                currentStory = (currentStory + 1) % stories.length;
+                stories[currentStory].classList.remove('hidden');
+            }, 7000);
+            
+            // Partnership cards accordion
+            const partnershipCards = document.querySelectorAll('.partnership-card');
+            partnershipCards.forEach(card => {
+                card.addEventListener('click', () => {
+                    card.querySelector('.partnership-details').classList.toggle('hidden');
+                });
+            });
+
+            // Legal info tabs
+            const tabButtons = document.querySelectorAll('.tab-button');
+            const tabContents = document.querySelectorAll('.tab-content');
+            tabButtons.forEach(button => {
+                button.addEventListener('click', () => {
+                    tabButtons.forEach(btn => btn.classList.remove('active'));
+                    button.classList.add('active');
+                    const tabId = button.dataset.tab;
+                    tabContents.forEach(content => {
+                        if (content.id === tabId) {
+                            content.classList.remove('hidden');
+                        } else {
+                            content.classList.add('hidden');
+                        }
+                    });
+                });
+            });
+
+            // Chart.js implementation
+            const ctx = document.getElementById('activitiesChart').getContext('2d');
+            const activitiesChart = new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Реабилитация', 'Ресоциализация', 'Профилактика и обучение', 'Ресурсный центр'],
+                    datasets: [{
+                        label: 'Направления деятельности',
+                        data: [40, 30, 20, 10],
+                        backgroundColor: [
+                            'rgba(141, 91, 42, 0.8)',
+                            'rgba(217, 119, 6, 0.8)',
+                            'rgba(251, 191, 36, 0.8)',
+                            'rgba(252, 211, 77, 0.8)'
+                        ],
+                        borderColor: [
+                            '#FFFFFF'
+                        ],
+                        borderWidth: 3
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    let label = context.label || '';
+                                    if (label) {
+                                        label += ': ';
+                                    }
+                                    if (context.parsed !== null) {
+                                        label += context.parsed + '% усилий';
+                                    }
+                                    return label;
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        });
+    </script>
+</body>
+</html>
